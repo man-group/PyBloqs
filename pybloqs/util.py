@@ -46,7 +46,7 @@ def np_dt_epoch_msec(value: np.datetime64) -> float:
     """
     Calculate miliseconds since epoch start for numpy datetimes.
     """
-    return value.astype(int) / 1000
+    return (value - np.datetime64("1970-01-01", "ms")) / np.timedelta64(1, "ms")
 
 
 def encode_string(string: str, level: int = 9) -> bytes:
