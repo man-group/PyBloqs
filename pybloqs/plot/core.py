@@ -422,7 +422,7 @@ class Plot(BaseBlock):
         """
         # WARNING: The bool case must come before the (int, float) since python bools are ints as well.
         if isinstance(value, np.datetime64):
-            stream.write(str(np_dt_epoch_msec(value)))
+            self._write_value(stream, np_dt_epoch_msec(value))
         elif isinstance(value, datetime):
             stream.write(str(dt_epoch_msecs(value)))
         elif isinstance(value, (bool, np.bool_)):
