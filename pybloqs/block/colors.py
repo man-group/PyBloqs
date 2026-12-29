@@ -55,14 +55,18 @@ def css_color_from_string(color_string: str) -> str:
     if len(color_string) == 7 and color_string[0] == "#":
         # We got a hex string, no conversion necessary
         return color_string
-    elif color_string[0:5] == "rgba":
-        # Convert rgba to rgb and create new string.
-        # Replace all non-numbers (and dot) with whitespace.
-        numbers_and_spaces = re.sub("[^0-9.]", " ", color_string)
-        numbers_and_spaces_list = numbers_and_spaces.split(" ")
-        rgba_tuple = [e for e in numbers_and_spaces_list if e != ""]
-        return css_color_from_tuple(rgba_tuple)
-    elif color_string[0:4] == "rgb":
+    elif color_string.startswith("rgba("):
+        # Convert rgba to rgb and create new string. Colors are in [0,255] and alpha is in [0,1].
+        match = re.fullmatch(r"rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d*\.?\d+)\s*\)", color_string)
+        if match is None:
+            raise ValueError("Color string format not recognised:", color_string)
+        rgb = [int(e) for e in match.groups()[:3]]
+        alpha = float(match.group(4))
+        if max(rgb) > 255 or alpha > 1:
+            raise ValueError("Color string values out of range:", color_string)
+        # Blend with a white background, as in rgb_tuple_from_rgba.
+        return "rgb(" + ",".join([str(round(255 * (1 - alpha) + alpha * c)) for c in rgb]) + ")"
+    elif color_string.startswith("rgb("):
         # Assume we have a valid rgb (not rgba, which was checked before) string. No conversion necessary.
         return color_string
     else:
@@ -78,7 +82,7 @@ def css_color(color: Union[Tuple[float, float, float], Tuple[float, float, float
          * list(float, float, float)
          * list(float, float, float, float)
          * "rgb(int, int, int)" (rgb string)
-         * "rgba(int, int, int, int)" (rgba string)
+         * "rgba(int, int, int, float)" (rgba string, alpha is from interval [0,1])
          * "#0011FF" (Hex string)
 
     Float colors are assumed from interval [0,1].
