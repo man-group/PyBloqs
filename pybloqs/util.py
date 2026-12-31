@@ -39,7 +39,9 @@ def dt_epoch_msecs(value: Union[datetime.date, datetime.datetime]) -> float:
     """
     Calculate miliseconds since epoch start for python datetimes.
     """
-    return int(calendar.timegm(value.timetuple())) * 1000
+    if isinstance(value, datetime.datetime):
+        return calendar.timegm(value.utctimetuple()) * 1000 + value.microsecond // 1000
+    return calendar.timegm(value.timetuple()) * 1000
 
 
 def np_dt_epoch_msec(value: np.datetime64) -> float:
