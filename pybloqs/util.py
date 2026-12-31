@@ -144,7 +144,8 @@ class Cfg(dict):
 
     @staticmethod
     def _mergedicts(dict1: Dict, dict2: Dict, take_second: bool) -> Iterator:
-        for k in set(itertools.chain(dict1.keys(), dict2.keys())):
+        # CSS shorthand and longhand properties depend on declaration order.
+        for k in dict.fromkeys(itertools.chain(dict1, dict2)):
             if k in dict1 and k in dict2:
                 v1 = dict1[k]
                 v2 = dict2[k]
