@@ -52,3 +52,10 @@ def test_PlotBase_write_value_Index(plot):
     chart_buf = StringIO()
     plot._write_value(chart_buf, Index([1, 2, 3]))
     assert chart_buf.getvalue() == "[1,2,3]"
+
+
+def test_write_series_with_missing_timestamp(plot) -> None:
+    index = Index(["1970-01-01 00:00:00.123", None], dtype="datetime64[ns, UTC]")
+    chart_buf = StringIO()
+    plot._write_value(chart_buf, Series([1, 2], index=index))
+    assert chart_buf.getvalue() == "[[123,1],[null,2]]"

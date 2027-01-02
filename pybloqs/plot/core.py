@@ -420,6 +420,11 @@ class Plot(BaseBlock):
         """
         Write the supplied value to the stream.
         """
+        # pandas NaT is a datetime subclass but has no UTC time tuple.
+        if value is None or value is pd.NaT:
+            stream.write("null")
+            return
+
         # WARNING: The bool case must come before the (int, float) since python bools are ints as well.
         if isinstance(value, np.datetime64):
             stream.write(str(np_dt_epoch_msec(value)))
@@ -462,8 +467,6 @@ class Plot(BaseBlock):
             self._write_iterable(stream, value)
         elif hasattr(value, "write_jscript"):
             value.write_jscript(stream)
-        elif value is None:
-            stream.write("null")
         else:
             raise ValueError("Unhandled config item type " + str(type(value)))
 
