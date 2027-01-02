@@ -10,3 +10,10 @@ def test_epoch_accounts_for_offsets_and_subsecond_precision():
     assert dt_epoch_msecs(instant.astimezone(datetime.timezone.utc)) == 123
     assert dt_epoch_msecs(datetime.datetime(1969, 12, 31, 23, 59, 59, 999000)) == -1
     assert dt_epoch_msecs(datetime.date(1970, 1, 2)) == 86400000
+
+
+def test_epoch_normalizes_fractional_offsets_before_rounding() -> None:
+    offset = datetime.timezone(datetime.timedelta(microseconds=500))
+    instant = datetime.datetime(1970, 1, 1, 0, 0, 0, 100, tzinfo=offset)
+    assert dt_epoch_msecs(instant) == -1
+    assert dt_epoch_msecs(instant.astimezone(datetime.timezone.utc)) == -1
